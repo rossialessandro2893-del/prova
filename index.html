@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Come sto?</title>
+
+    <style>
+        :root {
+            --bg0: #070A12;
+            --bg1: #0B1020;
+            --card: #0E1630cc;
+            --card2: #0B1228cc;
+            --stroke: rgba(255, 255, 255, .10);
+            --text: #EAF0FF;
+
+            --good1: #22c55e;
+            --good2: #16a34a;
+
+            --bad1: #ff4d6d;
+            --bad2: #ff2d55;
+
+            --shadow: 0 18px 55px rgba(0, 0, 0, .55);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        /* SFONDO: NON TOCCATO */
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(1200px 700px at 15% 15%, rgba(99, 102, 241, .25), transparent 60%),
+                radial-gradient(900px 600px at 85% 20%, rgba(34, 197, 94, .18), transparent 55%),
+                radial-gradient(900px 700px at 50% 95%, rgba(255, 45, 85, .14), transparent 60%),
+                linear-gradient(180deg, var(--bg0), var(--bg1));
+            display: grid;
+            place-items: center;
+            padding: 48px 18px;
+        }
+
+        .wrap {
+            width: min(1100px, 96vw);
+            display: grid;
+            gap: 16px;
+            justify-items: center;
+        }
+
+        .title {
+            width: 100%;
+            display: grid;
+            justify-items: center;
+            text-align: center;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-size: clamp(22px, 2.2vw, 32px);
+            letter-spacing: .2px;
+        }
+
+        .box {
+            width: 100%;
+            height: 460px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+
+            background:
+                radial-gradient(900px 500px at 20% 10%, rgba(255, 255, 255, .08), transparent 60%),
+                radial-gradient(700px 450px at 80% 30%, rgba(255, 255, 255, .06), transparent 55%),
+                linear-gradient(180deg, var(--card), var(--card2));
+
+            border: 1px solid var(--stroke);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 22px;
+        }
+
+        .glow-line {
+            position: absolute;
+            inset: -40px -60px auto -60px;
+            height: 120px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent);
+            transform: rotate(-8deg);
+            filter: blur(2px);
+            pointer-events: none;
+            opacity: .55;
+        }
+
+        /* header fisso */
+        .box-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            border-bottom: 1px solid var(--stroke);
+            background: rgba(255, 255, 255, .03);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+        }
+
+        .header-logo {
+            width: 92px;
+            height: 92px;
+            pointer-events: none;
+            filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .35));
+            opacity: .95;
+        }
+
+        .header-logo img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 20px;
+        }
+
+        /* Bottoni */
+        .btn {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, .14);
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: .2px;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+
+            color: #081018;
+            box-shadow:
+                0 10px 26px rgba(0, 0, 0, .35),
+                inset 0 1px 0 rgba(255, 255, 255, .35);
+            transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+            z-index: 3;
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(.99);
+            filter: brightness(.95);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, .45),
+                inset 0 1px 0 rgba(255, 255, 255, .40);
+        }
+
+        #bene {
+            background: linear-gradient(135deg, var(--good1), var(--good2));
+        }
+
+        #male {
+            background: linear-gradient(135deg, var(--bad1), var(--bad2));
+        }
+
+        /* ✅ MODAL */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 18px;
+        }
+
+        .modal {
+            width: min(560px, 94vw);
+            max-height: min(86vh, 760px);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(14, 22, 48, .92);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .65);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-head {
+            padding: 16px 16px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .10);
+            flex: 0 0 auto;
+        }
+
+        .modal-head h2 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            letter-spacing: .2px;
+            text-align: center;
+        }
+
+        .modal-head p {
+            margin: 0;
+            opacity: .85;
+            font-size: 13px;
+            line-height: 1.35;
+            text-align: center;
+        }
+
+        /* ✅ questa parte può scrollare, il footer resta visibile */
+        .modal-body {
+            flex: 1 1 auto;
+            overflow: auto;
+            padding: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .viewport {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .10);
+            background: rgba(255, 255, 255, .03);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+        }
+
+        .track {
+            display: flex;
+            width: 100%;
+            transform: translateX(0%);
+            transition: transform .25s ease;
+        }
+
+        .slide {
+            min-width: 100%;
+        }
+
+        .slide img {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ✅ pallini IG */
+        .dots {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 3;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .25);
+            border: 1px solid rgba(255, 255, 255, .10);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, .55);
+            opacity: .8;
+            transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: rgba(255, 255, 255, .95);
+            border-color: rgba(255, 255, 255, .95);
+            opacity: 1;
+        }
+
+        .caption {
+            padding: 2px 2px 0;
+            font-size: 12px;
+            opacity: .86;
+            line-height: 1.35;
+            text-align: center;
+        }
+
+        /* frecce tipo IG */
+        .nav-btn {
+            position: absolute;
+            /* ✅ ora sta dentro la viewport */
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(0, 0, 0, .35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, .35);
+            transition: transform .12s ease, filter .12s ease;
+            z-index: 4;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-50%) scale(1.04);
+            filter: brightness(1.05);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-50%) scale(.98);
+            filter: brightness(.98);
+        }
+
+        .nav-btn.left {
+            left: 12px;
+        }
+
+        /* ✅ vicino al bordo foto */
+        .nav-btn.right {
+            right: 12px;
+        }
+
+        /* ✅ vicino al bordo foto */
+
+        .nav-btn[hidden] {
+            display: none;
+        }
+
+        .chev {
+            width: 10px;
+            height: 10px;
+            border-right: 3px solid rgba(255, 255, 255, .92);
+            border-bottom: 3px solid rgba(255, 255, 255, .92);
+        }
+
+        .chev.left {
+            transform: rotate(135deg);
+            margin-left: 3px;
+        }
+
+        .chev.right {
+            transform: rotate(-45deg);
+            margin-right: 3px;
+        }
+
+        /* ✅ footer sempre visibile */
+        .modal-footer {
+            flex: 0 0 auto;
+            padding: 12px 14px 14px;
+            border-top: 1px solid rgba(255, 255, 255, .10);
+            background: rgba(14, 22, 48, .92);
+            position: sticky;
+            bottom: 0;
+        }
+
+        .close-btn {
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-weight: 750;
+            letter-spacing: .2px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, .10);
+            color: var(--text);
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, .35),
+                inset 0 1px 0 rgba(255, 255, 255, .18);
+            transition: transform .12s ease, filter .12s ease;
+        }
+
+        .close-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .close-btn:active {
+            transform: translateY(1px);
+            filter: brightness(.98);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="title">
+            <h1>Come sto?</h1>
+        </div>
+
+        <div class="box" id="box">
+            <div class="glow-line"></div>
+
+            <div class="box-header" id="header" aria-hidden="true">
+                <div class="header-logo">
+                    <img alt="" src="data:image/svg+xml;utf8,
+<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'>
+  <defs>
+    <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0' stop-color='%237c3aed'/>
+      <stop offset='1' stop-color='%2360a5fa'/>
+    </linearGradient>
+    <radialGradient id='shine' cx='30%' cy='25%' r='70%'>
+      <stop offset='0' stop-color='rgba(255,255,255,0.35)'/>
+      <stop offset='1' stop-color='rgba(255,255,255,0)'/>
+    </radialGradient>
+  </defs>
+  <rect x='14' y='14' width='112' height='112' rx='26' fill='url(%23bg)'/>
+  <rect x='14' y='14' width='112' height='112' rx='26' fill='url(%23shine)'/>
+  <rect x='14' y='14' width='112' height='112' rx='26'
+        fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='2'/>
+  <circle cx='55' cy='62' r='6' fill='rgba(11,16,32,0.9)'/>
+  <circle cx='85' cy='62' r='6' fill='rgba(11,16,32,0.9)'/>
+  <path d='M52 84c6 8 14 12 18 12s12-4 18-12'
+        fill='none' stroke='rgba(11,16,32,0.9)' stroke-width='6' stroke-linecap='round'/>
+  <path d='M92 44c-5-7-16-3-16 6 0 10 16 18 16 18s16-8 16-18c0-9-11-13-16-6z'
+        fill='%23ff2d55' opacity='0.95'/>
+</svg>" />
+                </div>
+            </div>
+
+            <button class="btn" id="bene">Bene</button>
+            <button class="btn" id="male">Male</button>
+        </div>
+    </div>
+
+    <!-- ✅ Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal" aria-label="Carosello riflessione">
+            <div class="modal-head">
+                <h2>Rallenta un attimo</h2>
+                <p>Vai avanti/indietro con le frecce. Poi premi <b>Chiudi</b>.</p>
+            </div>
+
+            <div class="modal-body">
+                <div class="viewport">
+                    <div class="track" id="track"></div>
+
+                    <!-- ✅ frecce DENTRO la foto -->
+                    <button class="nav-btn left" id="prevBtn" aria-label="Foto precedente">
+                        <span class="chev left"></span>
+                    </button>
+
+                    <button class="nav-btn right" id="nextBtn" aria-label="Foto successiva">
+                        <span class="chev right"></span>
+                    </button>
+
+                    <!-- ✅ pallini in basso -->
+                    <div class="dots" id="dots"></div>
+                </div>
+
+                <div class="caption" id="caption"></div>
+            </div>
+
+
+            <div class="modal-footer">
+                <button class="close-btn" id="closeModal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const box = document.getElementById("box");
+        const header = document.getElementById("header");
+        const bene = document.getElementById("bene");
+        const male = document.getElementById("male");
+
+        const modalBackdrop = document.getElementById("modalBackdrop");
+        const closeModalBtn = document.getElementById("closeModal");
+
+        const track = document.getElementById("track");
+        const captionEl = document.getElementById("caption");
+        const dotsEl = document.getElementById("dots");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        const TRIGGER_DISTANCE = 90;
+        const EDGE = 10;
+        const GAP = 14;
+        const MOVES_BEFORE_POPUP = 5;
+
+        let moveCount = 0;
+        let modalOpen = false;
+        let cooldownUntil = 0;
+
+        const SLIDES = [
+            { src: "img/foto1.jpeg", caption: "La mia foto 1" },
+            { src: "img/foto2.jpeg", caption: "La mia foto 1" },
+            { src: "img/foto3.jpeg", caption: "La mia foto 1" },
+        ];
+
+
+
+        let currentIndex = 0;
+
+        function rectRelativeTo(el, relativeTo) {
+            const r1 = el.getBoundingClientRect();
+            const r2 = relativeTo.getBoundingClientRect();
+            return { left: r1.left - r2.left, top: r1.top - r2.top, width: r1.width, height: r1.height };
+        }
+
+        function overlaps(a, b) {
+            return !(a.left + a.width <= b.left || a.left >= b.left + b.width || a.top + a.height <= b.top || a.top >= b.top + b.height);
+        }
+
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+        function getRectAt(x, y, w, h) { return { left: x, top: y, width: w, height: h }; }
+
+        function getPlayArea() {
+            const h = rectRelativeTo(header, box);
+            const minY = h.top + h.height + EDGE;
+            const maxY = box.clientHeight - EDGE - male.offsetHeight;
+            const minX = EDGE;
+            const maxX = box.clientWidth - EDGE - male.offsetWidth;
+            return { minX, maxX, minY, maxY, headerRect: h };
+        }
+
+        function centerButtonsInPlayArea() {
+            const area = getPlayArea();
+            const maxH = Math.max(bene.offsetHeight, male.offsetHeight);
+            const availableH = Math.max(0, (area.maxY - area.minY));
+            const y = area.minY + (availableH - maxH) / 2;
+
+            const totalW = bene.offsetWidth + GAP + male.offsetWidth;
+            const startX = (box.clientWidth - totalW) / 2;
+
+            bene.style.left = clamp(startX, area.minX, box.clientWidth - bene.offsetWidth - EDGE) + "px";
+            bene.style.top = clamp(y, area.minY, box.clientHeight - bene.offsetHeight - EDGE) + "px";
+
+            male.style.left = clamp(startX + bene.offsetWidth + GAP, area.minX, box.clientWidth - male.offsetWidth - EDGE) + "px";
+            male.style.top = clamp(y, area.minY, box.clientHeight - male.offsetHeight - EDGE) + "px";
+        }
+
+        /* Carousel */
+        function buildCarousel() {
+            track.innerHTML = "";
+            dotsEl.innerHTML = "";
+
+            SLIDES.forEach((s, idx) => {
+                const slide = document.createElement("div");
+                slide.className = "slide";
+
+                const img = document.createElement("img");
+                img.alt = `Foto ${idx + 1}`;
+                img.loading = "lazy";
+
+                // ✅ risolve bene i path relativi in ogni caso
+                const resolved = new URL(s.src, window.location.href).href;
+                console.log("Carico immagine:", resolved);
+                img.src = resolved;
+
+                // ✅ se non trova la foto, lo vedi subito
+                img.onerror = () => {
+                    console.error("NON TROVATA:", resolved);
+                    img.src =
+                        "data:image/svg+xml;utf8," +
+                        encodeURIComponent(`
+                                <svg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'>
+                                    <rect width='100%' height='100%' fill='rgba(0,0,0,0.35)'/>
+                                    <text x='50%' y='50%' fill='white' font-size='42' font-family='Arial' text-anchor='middle'>
+                                    Immagine non trovata
+                                    </text>
+                                </svg>
+                                `);
+                };
+
+                slide.appendChild(img);
+                track.appendChild(slide);
+
+                const dot = document.createElement("div");
+                dot.className = "dot";
+                dot.addEventListener("click", () => goTo(idx));
+                dotsEl.appendChild(dot);
+            });
+        }
+
+
+        function updateCarousel() {
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            captionEl.textContent = SLIDES[currentIndex].caption;
+
+            const dots = dotsEl.querySelectorAll(".dot");
+            dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
+
+            prevBtn.hidden = (currentIndex === 0);
+            nextBtn.hidden = (currentIndex === SLIDES.length - 1);
+        }
+
+        function goTo(idx) {
+            currentIndex = Math.max(0, Math.min(SLIDES.length - 1, idx));
+            updateCarousel();
+        }
+
+        function next() { goTo(currentIndex + 1); }
+        function prev() { goTo(currentIndex - 1); }
+
+        prevBtn.addEventListener("click", prev);
+        nextBtn.addEventListener("click", next);
+
+        window.addEventListener("keydown", (e) => {
+            if (!modalOpen) return;
+            if (e.key === "ArrowRight") next();
+            if (e.key === "ArrowLeft") prev();
+            if (e.key === "Escape") closeModalAndReset();
+        });
+
+        /* Modal */
+        function openCarouselModal() {
+            modalOpen = true;
+            modalBackdrop.style.display = "flex";
+            modalBackdrop.setAttribute("aria-hidden", "false");
+
+            currentIndex = 0;
+            updateCarousel();
+        }
+
+        function closeModalAndReset() {
+            modalBackdrop.style.display = "none";
+            modalBackdrop.setAttribute("aria-hidden", "true");
+
+            modalOpen = false;
+            moveCount = 0;
+
+            centerButtonsInPlayArea();
+            cooldownUntil = performance.now() + 450;
+        }
+
+        closeModalBtn.addEventListener("click", closeModalAndReset);
+
+        /* Male scappa */
+        function shouldTrigger(mouseX, mouseY) {
+            if (modalOpen) return false;
+            if (performance.now() < cooldownUntil) return false;
+
+            const boxRect = box.getBoundingClientRect();
+            const mx = mouseX - boxRect.left;
+            const my = mouseY - boxRect.top;
+
+            const m = rectRelativeTo(male, box);
+            const cx = m.left + m.width / 2;
+            const cy = m.top + m.height / 2;
+
+            return Math.hypot(mx - cx, my - cy) <= TRIGGER_DISTANCE;
+        }
+
+        function moveMaleAway(mouseX, mouseY) {
+            if (modalOpen) return;
+
+            const boxRect = box.getBoundingClientRect();
+            const mx = mouseX - boxRect.left;
+            const my = mouseY - boxRect.top;
+
+            const beneRect = rectRelativeTo(bene, box);
+            const area = getPlayArea();
+
+            let tries = 0;
+            while (tries < 160) {
+                tries++;
+
+                let x = Math.random() * (area.maxX - area.minX) + area.minX;
+                let y = Math.random() * (area.maxY - area.minY) + area.minY;
+
+                const centerX = x + male.offsetWidth / 2;
+                const centerY = y + male.offsetHeight / 2;
+                if (Math.hypot(centerX - mx, centerY - my) < TRIGGER_DISTANCE * 1.1) continue;
+
+                const candidate = getRectAt(x, y, male.offsetWidth, male.offsetHeight);
+
+                if (!overlaps(candidate, beneRect) && !overlaps(candidate, area.headerRect)) {
+                    male.style.left = clamp(x, area.minX, area.maxX) + "px";
+                    male.style.top = clamp(y, area.minY, area.maxY) + "px";
+
+                    moveCount += 1;
+                    if (moveCount >= MOVES_BEFORE_POPUP) openCarouselModal();
+                    return;
+                }
+            }
+        }
+
+        window.addEventListener("load", () => {
+            buildCarousel();
+            requestAnimationFrame(centerButtonsInPlayArea);
+            updateCarousel();
+        });
+
+        window.addEventListener("resize", () => {
+            requestAnimationFrame(centerButtonsInPlayArea);
+        });
+
+        box.addEventListener("mousemove", (e) => {
+            if (shouldTrigger(e.clientX, e.clientY)) moveMaleAway(e.clientX, e.clientY);
+        });
+
+        male.addEventListener("mouseenter", (e) => {
+            moveMaleAway(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+
+</html>
